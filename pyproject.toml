@@ -53,7 +53,7 @@ dev = [
   "pytest",
   "pytest-cov",
   "quartodoc>=0.9.1",
-  "griffe<2",
+  "griffe<3",
   "ruff>=0.8.1",
   "mypy>=1.13",
   "pandas-stubs>=3.1.0.261029,<4",
