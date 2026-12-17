@@ -10,9 +10,18 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  test:
+    name: ${{ matrix.os }} / ${{ matrix.environment }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        environment: [py312, py313, py314, py315]
 
     steps:
       - name: Check out repository
@@ -22,6 +31,7 @@ jobs:
         with:
           manifest-path: pyproject.toml
           pixi-version: "latest"
+          environments: ${{ matrix.environment }}
 
       - name: Run Pytests
-        run: pixi run pytest-cov
+        run: pixi run -e ${{ matrix.environment }} pytest-cov

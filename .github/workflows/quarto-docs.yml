@@ -10,13 +10,12 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# You need these permissions to publish to GitHub pages
+# Read-only by default; only the publish job, which runs on main, can write.
 permissions:
-    contents: write
-    pages: write
+  contents: read
 
 jobs:
-  build-deploy:
+  build:
     runs-on: ubuntu-latest
 
     steps:
@@ -38,11 +37,32 @@ jobs:
         working-directory: probabilistic_piping
         run: pixi run quarto-render
 
+      - name: Upload rendered site
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: probabilistic_piping/docs/_site
+          # Keep .nojekyll, which Quarto writes and GitHub Pages needs.
+          include-hidden-files: true
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Pushing to the gh-pages branch needs write access to contents only.
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download rendered site
+        uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: site
+
       - name: Publish Quarto Project
-        if: github.ref == 'refs/heads/main'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: probabilistic_piping/docs/_site
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: site

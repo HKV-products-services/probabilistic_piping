@@ -16,7 +16,7 @@ include = ["src/probabilistic_piping", "src/README.md", "LICENSE"]
 name = "probabilistic_piping"
 dynamic = ["version"]
 description = "Python package for probabilistic piping calculations"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 readme = "src/README.md"
 license = "GPL-3.0-only"
 authors = [
@@ -30,7 +30,8 @@ dependencies = [
   "numpy",
   "numba>=0.68",
   "pandas",
-  "openturns>=1.27",
+  # openturns 1.28 breaks Cobyla/AbdoRackwitz convergence and TruncatedDistribution; see tests.
+  "openturns>=1.27,<1.28",
   "pydantic",
   "tqdm",
 ]
@@ -65,12 +66,7 @@ select = ["E4", "E7", "E9", "F"]
 
 [tool.pixi.workspace]
 channels = ["conda-forge"]
-platforms = [
-  "win-64",
-  "linux-64",
-  # Match the OpenTURNS PyPI wheel's minimum supported macOS version.
-  { platform = "osx-arm64", macos = "14.0" },
-]
+platforms = ["win-64", "linux-64"]
 
 [tool.pixi.tasks]
 # Installation
@@ -97,17 +93,32 @@ pre-commit = "pre-commit run --all-files"
 #pytest-cov = "pytest --cov --cov-report html:test/test_cov"
 pytest-cov = "pytest --cov"
 
-[tool.pixi.dependencies]
-quarto = ">=1.5.57"
-
 [tool.pixi.pypi-dependencies]
 probabilistic_piping = { path = ".", editable = true }
 
+# Quarto is only needed for the docs, so the CI test environments skip it.
+[tool.pixi.feature.docs.dependencies]
+quarto = ">=1.5.57"
+
+# One feature per supported Python version, for the CI test matrix.
+[tool.pixi.feature.py312.dependencies]
+python = "3.12.*"
+[tool.pixi.feature.py313.dependencies]
+python = "3.13.*"
+[tool.pixi.feature.py314.dependencies]
+python = "3.14.*"
+[tool.pixi.feature.py315.dependencies]
+python = "3.15.*"
+
 [tool.pixi.environments]
-default = { features = ["dev"] }
+default = { features = ["dev", "docs"] }
+py312 = { features = ["dev", "py312"] }
+py313 = { features = ["dev", "py313"] }
+py314 = { features = ["dev", "py314"] }
+py315 = { features = ["dev", "py315"] }
 
 [tool.mypy]
 files = ["src"]
-python_version = "3.11"
+python_version = "3.12"
 # openturns, numba and tqdm ship without type information.
 ignore_missing_imports = true
