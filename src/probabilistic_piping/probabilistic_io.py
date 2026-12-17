@@ -260,9 +260,9 @@ class ProbResult:
     A class to represent the result of a probabilistic analysis.
 
     Attributes
-    h : float or None
+    h : float
         Water level.
-    prob_cond : float or None
+    prob_cond : float
         Conditional probability of failure.
     converged : bool
         Indicates whether the analysis has converged.
@@ -298,8 +298,8 @@ class ProbResult:
     FORM.
     """
 
-    h: float | None = None
-    prob_cond: float | None = None
+    h: float
+    prob_cond: float
     converged: bool = False
     z_val: float | None = None
     physical_design: dict[str, float] | None = None

@@ -2,6 +2,7 @@ from collections.abc import Mapping
 from dataclasses import field
 
 import numpy as np
+import numpy.typing as npt
 from pydantic.dataclasses import dataclass
 
 from probabilistic_piping.piping_equations import PipingEquations
@@ -215,7 +216,7 @@ class PipingSettings:
 
     def set_params_fromdict(
         self,
-        piping_dict: Mapping[str, object],
+        piping_dict: Mapping[str, npt.ArrayLike],
         verify_integrity: bool = True,
     ) -> None:
         """
@@ -237,7 +238,7 @@ class PipingSettings:
     def set_param(
         self,
         attr: str,
-        val: object,
+        val: npt.ArrayLike,
         verify_integrity: bool = True,
     ) -> None:
         """
