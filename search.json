@@ -109,7 +109,7 @@
     "href": "index.html",
     "title": "Probabilistic piping",
     "section": "",
-    "text": "This package contains core functionality for probabilistic piping calculations, utilizing OpenTURNS, pandas, numpy and tqdm. Probabilistic piping is developed by HKV and is published under the GNU GPL-3 license."
+    "text": "Probabilistic piping calculations for a fixed water level or a water level series (timedep), built on OpenTURNS and Numba. Developed by HKV, licensed GPL-3.0-or-later."
   },
   {
     "objectID": "examples/notebooks/fixed_waterlevel.html",
