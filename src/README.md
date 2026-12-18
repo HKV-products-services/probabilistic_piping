@@ -1,9 +1,13 @@
 # Probabilistic piping
 
-This package contains core functionality for probabilistic piping calculations, utilizing [OpenTURNS](http://openturns.github.io), [pandas](https://pandas.pydata.org), [numpy](https://numpy.org) and [tqdm](https://tqdm.github.io). Probabilistic piping is developed by HKV and is published under the GNU GPL-3 license.
+Probabilistic piping calculations for a fixed water level or a water level series (timedep), built on [OpenTURNS](http://openturns.github.io) and [Numba](https://numba.pydata.org). Developed by HKV, licensed GPL-3.0-or-later.
 
-Timedep pipe growth uses a cached Numba kernel. Its first calculation can take
-longer while the numerical loop compiles; later calls reuse the compiled code.
-Use `pipe_growth(settings)` to inspect growth for the series held in the
-settings. It returns a `PipeGrowth` with one pipe-length matrix shaped
-`(time points, samples)`, including constant columns for samples without erosion.
+## Installation
+
+Requires Python 3.12 or newer:
+
+```bash
+pip install probabilistic_piping
+```
+
+The first timedep calculation takes a few seconds longer while Numba compiles. See the [documentation](https://hkv-products-services.github.io/probabilistic_piping) for examples and the API reference.

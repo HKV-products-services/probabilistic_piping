@@ -1,30 +1,26 @@
 # Probabilistic piping
 
-This package contains core functionality for probabilistic piping calculations, utilizing [OpenTURNS](http://openturns.github.io), [pandas](https://pandas.pydata.org), [numpy](https://numpy.org) and [tqdm](https://tqdm.github.io). Probabilistic piping is developed by HKV and is published under the GNU GPL-3 license.
+Probabilistic piping calculations for a fixed water level or a water level series (timedep), built on [OpenTURNS](http://openturns.github.io) and [Numba](https://numba.pydata.org). Developed by HKV, licensed GPL-3.0-or-later.
 
+## Installation
 
-## Installing the package
-
-In case you just want to use the package, simply install the package from pypi:
-
-run `pip install probabilistic_piping`
-
-## Setting up a development environment
-
-In case you want to actively contribute to the source code, you need to set up a development environment. This can be done by installing [Pixi](https://pixi.sh/latest/).
-
-Once Pixi is installed, checkout the source code from the repository and run the  `pixi` command from the root of the source code:
+Requires Python 3.12 or newer:
 
 ```bash
-  pixi install
+pip install probabilistic_piping
 ```
 
-Python support is declared once in `project.requires-python`. Runtime Python
-dependencies live in `project.dependencies`, and development tools live in
-`dependency-groups.dev`. Pixi installs these from PyPI and locks their versions.
-It provisions the Python interpreter and Quarto through conda-forge. Supported
-development platforms are Windows x86-64, Linux x86-64 and macOS ARM64 (14+).
+The first timedep calculation takes a few seconds longer while Numba compiles. See the [documentation](https://hkv-products-services.github.io/probabilistic_piping) for examples and the API reference.
 
-Run `pixi run pre-commit` to check all tracked files. The hooks use the tools
-from the locked Pixi development environment. Run `pixi run install` to install
-the Git hook so these checks also run when committing.
+## Development
+
+Install [Pixi](https://pixi.sh/latest/), then run from the repository root:
+
+```bash
+pixi install                # set up the environment
+pixi run install            # install the pre-commit hook
+pixi run pytest             # run the tests
+pixi run -e py312 pytest    # run the tests on one Python version (py312 to py315)
+```
+
+Dependabot only updates the GitHub Actions, because it does not support Pixi. Update the Python packages with `pixi update` and commit `pixi.lock`. To raise a version limit in `pyproject.toml`, change it, run `pixi update <package>`, and check the tests and the docs build (`pixi run quarto-render`).
