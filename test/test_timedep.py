@@ -148,10 +148,10 @@ def test_pol2022_form_cobyla():
     res = _timedep(df, t, h, "FORM Cobyla")
 
     assert res.converged
-    # Cobyla convergeert alleen tot op zijn eigen stapgrootte: een andere build
-    # van dezelfde openturns versie (conda-forge of PyPI) kiest een iets ander
-    # pad en geeft zo ~0,3% verschil in de kans
-    assert np.isclose(res.prob_cond, 5.0055e-05, rtol=1e-2)
+    # Cobyla stopt zodra |z| binnen de tolerantie ligt, dus het punt hangt af
+    # van de build van dezelfde openturns versie: PyPI op Windows geeft
+    # 5,006e-05, conda-forge 5,021e-05 en PyPI op Linux 5,089e-05 (~2%)
+    assert np.isclose(res.prob_cond, 5.0055e-05, rtol=5e-2)
     assert res.h == h.max()
 
 
