@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -184,11 +184,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#notes" id="toc-notes" class="nav-link" data-scroll-target="#notes">Notes</a></li>
   <li><a href="#attributes" id="toc-attributes" class="nav-link" data-scroll-target="#attributes">Attributes</a></li>
-  <li><a href="#methods" id="toc-methods" class="nav-link" data-scroll-target="#methods">Methods</a>
-  <ul class="collapse">
-  <li><a href="#probabilistic_piping.ProbResult.from_FORM_result" id="toc-probabilistic_piping.ProbResult.from_FORM_result" class="nav-link" data-scroll-target="#probabilistic_piping.ProbResult.from_FORM_result">from_FORM_result</a></li>
-  <li><a href="#probabilistic_piping.ProbResult.from_sim_result" id="toc-probabilistic_piping.ProbResult.from_sim_result" class="nav-link" data-scroll-target="#probabilistic_piping.ProbResult.from_sim_result">from_sim_result</a></li>
-  </ul></li>
   </ul></li>
   </ul>
 </nav>
@@ -203,7 +198,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1>ProbResult</h1>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>ProbResult()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>A class to represent the result of a probabilistic analysis.</p>
-<p>Attributes h : float or None Water level. prob_cond : float or None Conditional probability of failure. converged : bool Indicates whether the analysis has converged. z_val : float or None Value of the limit state function. physical_design : dict of str to float or None Physical space design point. standard_design : dict of str to float or None Standard space design point. importancefactors : dict of str to float or None Importance factors. functionevals : int Number of function evaluations. mechanism : str or None Type of the limit state function. message : str or None Explanation when the analysis needed recovery or found no failures, otherwise None. A FORM result that is recovered from the solver error keeps its values, but is not reliable when converged is False. A constant limit state function can then give a probability of about 0.5 with Cobyla. A simulation without failures has prob_cond 0 and converged False, and z_val, physical_design, standard_design and importancefactors are None. A simulation in which every sample fails has prob_cond 1 and the same None fields, because there is no design point.</p>
+<p>Attributes h : float Water level. prob_cond : float Conditional probability of failure. converged : bool Indicates whether the analysis has converged. z_val : float or None Value of the limit state function. physical_design : dict of str to float or None Physical space design point. standard_design : dict of str to float or None Standard space design point. importancefactors : dict of str to float or None Importance factors. functionevals : int Number of function evaluations. mechanism : str or None Type of the limit state function. message : str or None Explanation when the analysis needed recovery or found no failures, otherwise None. A FORM result that is recovered from the solver error is built in the best evaluated point: the point closest to the origin among the points within the limit state tolerance, otherwise the point closest to the limit state. It is not reliable when converged is False. A constant limit state function can then give a probability of about 0.5 with Cobyla. A simulation without failures has prob_cond 0 and converged False, and z_val, physical_design, standard_design and importancefactors are None. A simulation in which every sample fails has prob_cond 1 and the same None fields, because there is no design point.</p>
 <section id="notes" class="level2 doc-section doc-section-notes">
 <h2 class="doc-section doc-section-notes anchored" data-anchor-id="notes">Notes</h2>
 <p>A simulation result follows the FORM convention: the importance factors are -u*/beta and the design point lies on the limit state. The direction is taken from the mean of the failure domain. Above a failure probability of 0.5 this mean approaches the distribution mean as the probability nears 1, so the direction becomes mostly noise and strong variables can differ from FORM.</p>
@@ -227,8 +222,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>int([x]) -&gt; integer</td>
 </tr>
 <tr class="odd">
-<td><a href="#probabilistic_piping.ProbResult.h">h</a></td>
-<td>The type of the None singleton.</td>
+<td><a href="#probabilistic_piping.prob_result.ProbResult.h">h</a></td>
+<td></td>
 </tr>
 <tr class="even">
 <td><a href="#probabilistic_piping.ProbResult.importancefactors">importancefactors</a></td>
@@ -247,8 +242,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>The type of the None singleton.</td>
 </tr>
 <tr class="even">
-<td><a href="#probabilistic_piping.ProbResult.prob_cond">prob_cond</a></td>
-<td>The type of the None singleton.</td>
+<td><a href="#probabilistic_piping.prob_result.ProbResult.prob_cond">prob_cond</a></td>
+<td></td>
 </tr>
 <tr class="odd">
 <td><a href="#probabilistic_piping.ProbResult.standard_design">standard_design</a></td>
@@ -260,147 +255,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-</section>
-<section id="methods" class="level2">
-<h2 class="anchored" data-anchor-id="methods">Methods</h2>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Name</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><a href="#probabilistic_piping.ProbResult.from_FORM_result">from_FORM_result</a></td>
-<td>Create a ProbResult from a FORM analysis.</td>
-</tr>
-<tr class="even">
-<td><a href="#probabilistic_piping.ProbResult.from_sim_result">from_sim_result</a></td>
-<td>Create a ProbResult from a simulation analysis.</td>
-</tr>
-</tbody>
-</table>
-<section id="probabilistic_piping.ProbResult.from_FORM_result" class="level3">
-<h3 class="anchored" data-anchor-id="probabilistic_piping.ProbResult.from_FORM_result">from_FORM_result</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>ProbResult.from_FORM_result(h, optimAlgo, otzfunc, result, z_type)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Create a ProbResult from a FORM analysis.</p>
-<section id="parameters" class="level4 doc-section doc-section-parameters">
-<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h4>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 9%">
-<col style="width: 25%">
-<col style="width: 55%">
-<col style="width: 10%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Name</th>
-<th>Type</th>
-<th>Description</th>
-<th>Default</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>h</td>
-<td>float</td>
-<td>Water level.</td>
-<td><em>required</em></td>
-</tr>
-<tr class="even">
-<td>optimAlgo</td>
-<td>ot.AbdoRackwitz or ot.Cobyla</td>
-<td>Optimization algorithm used in the FORM analysis.</td>
-<td><em>required</em></td>
-</tr>
-<tr class="odd">
-<td>otzfunc</td>
-<td>ot.Function</td>
-<td>OpenTURNS Python function representing the limit state function.</td>
-<td><em>required</em></td>
-</tr>
-<tr class="even">
-<td>result</td>
-<td>ot.FORMResult</td>
-<td>Result of the FORM analysis.</td>
-<td><em>required</em></td>
-</tr>
-<tr class="odd">
-<td>z_type</td>
-<td>str</td>
-<td>Type of the limit state function.</td>
-<td><em>required</em></td>
-</tr>
-</tbody>
-</table>
-</section>
-</section>
-<section id="probabilistic_piping.ProbResult.from_sim_result" class="level3">
-<h3 class="anchored" data-anchor-id="probabilistic_piping.ProbResult.from_sim_result">from_sim_result</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>ProbResult.from_sim_result(h, algo, otzfunc, distribution, result, z_type)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Create a ProbResult from a simulation analysis.</p>
-<section id="parameters-1" class="level4 doc-section doc-section-parameters">
-<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-1">Parameters</h4>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 9%">
-<col style="width: 39%">
-<col style="width: 43%">
-<col style="width: 7%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Name</th>
-<th>Type</th>
-<th>Description</th>
-<th>Default</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>h</td>
-<td>float</td>
-<td>Water level.</td>
-<td><em>required</em></td>
-</tr>
-<tr class="even">
-<td>algo</td>
-<td>ot.ProbabilitySimulationAlgorithm or ot.DirectionalSampling</td>
-<td>Simulation algorithm used in the analysis.</td>
-<td><em>required</em></td>
-</tr>
-<tr class="odd">
-<td>otzfunc</td>
-<td>ot.PythonFunction or ot.MemoizeFunction</td>
-<td>OpenTURNS Python function representing the limit state function.</td>
-<td><em>required</em></td>
-</tr>
-<tr class="even">
-<td>distribution</td>
-<td>ot.JointDistribution</td>
-<td>Distribution of the input variables.</td>
-<td><em>required</em></td>
-</tr>
-<tr class="odd">
-<td>result</td>
-<td>ot.OptimizationResult</td>
-<td>Result of the simulation analysis.</td>
-<td><em>required</em></td>
-</tr>
-<tr class="even">
-<td>z_type</td>
-<td>str</td>
-<td>Type of the limit state function.</td>
-<td><em>required</em></td>
-</tr>
-</tbody>
-</table>
 
 
-</section>
-</section>
 </section>
 </section>
 
