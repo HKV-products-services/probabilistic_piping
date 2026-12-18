@@ -2448,7 +2448,7 @@ packages:
 - pypi: ./
   name: probabilistic-piping
   requires_dist:
-  - numba>=0.68
+  - numba>=0.66
   - numpy
   - openturns>=1.27
   - pandas
