@@ -241,7 +241,7 @@ class ProbInput:
             raise ValueError(f"Onbekende verdeling {dist_type}")
 
         if not np.isnan(afknot_l) and not np.isnan(afknot_r):
-            dist = ot.TruncatedDistribution(dist, afknot_l, afknot_r)
+            dist = ot.TruncatedDistribution(dist, ot.Interval(afknot_l, afknot_r))
         elif not np.isnan(afknot_l):
             dist = ot.TruncatedDistribution(
                 dist, afknot_l, ot.TruncatedDistribution.LOWER
@@ -281,9 +281,11 @@ class ProbResult:
     message : str or None
         Explanation when the analysis needed recovery or found no failures,
         otherwise None. A FORM result that is recovered from the solver error
-        keeps its values, but is not reliable when converged is False. A
-        constant limit state function can then give a probability of about 0.5
-        with Cobyla. A simulation without failures has prob_cond 0 and converged
+        is built in the best evaluated point: the point closest to the origin
+        among the points within the limit state tolerance, otherwise the point
+        closest to the limit state. It is not reliable when converged is False.
+        A constant limit state function can then give a probability of about
+        0.5 with Cobyla. A simulation without failures has prob_cond 0 and converged
         False, and z_val, physical_design, standard_design and importancefactors
         are None. A simulation in which every sample fails has prob_cond 1 and
         the same None fields, because there is no design point.
@@ -308,153 +310,6 @@ class ProbResult:
     functionevals: int = 0
     mechanism: str | None = None
     message: str | None = None
-
-    @classmethod
-    @validate_call(config=dict(arbitrary_types_allowed=True))
-    def from_FORM_result(
-        cls,
-        h: float,
-        optimAlgo: ot.AbdoRackwitz | ot.Cobyla,
-        otzfunc: ot.Function,
-        result: ot.FORMResult,
-        z_type: str,
-    ) -> Self:
-        """
-        Create a ProbResult from a FORM analysis.
-
-        Parameters
-        ----------
-        h : float
-            Water level.
-        optimAlgo : ot.AbdoRackwitz or ot.Cobyla
-            Optimization algorithm used in the FORM analysis.
-        otzfunc : ot.Function
-            OpenTURNS Python function representing the limit state function.
-        result : ot.FORMResult
-            Result of the FORM analysis.
-        z_type : str
-            Type of the limit state function.
-        """
-        description = list(otzfunc.getInputDescription())
-        beta = result.getHasoferReliabilityIndex()
-        up = {k: p for k, p in zip(description, result.getStandardSpaceDesignPoint())}
-        pp = {k: p for k, p in zip(description, result.getPhysicalSpaceDesignPoint())}
-        # Bij beta 0 (ontwerppunt op het gemiddelde) zijn er geen alfa's
-        alphas = {k: -p / beta for k, p in up.items()} if beta != 0 else None
-
-        # Op basis van de volgende pull request:
-        #  - https://github.com/openturns/openturns/pull/2561
-        # Wordt vanaf openturns 1.23 een error gegeneerd op:
-        #  - residual <= 1.1 * limitStateTolerance
-        # Dit hebben we omzeild door een try/except toe te voegen. Maar dan
-        # dan moeten we hier alsnog checken of het resultaat geconvergeerd is
-        # naar het gewenste criterium. Criterium op dezelfde wijze als in
-        # openturns geimplementeerd:
-        #  - const Scalar residual = result_.getOptimizationResult().getConstraintError();
-        #  - const Scalar limitStateTolerance = nearestPointAlgorithm_.getMaximumConstraintError();
-        #  - residual <= 1.1 * limitStateTolerance
-        #  - https://github.com/openturns/openturns/blob/cf34b286354ff871523b92020122a8645d6b2b34/lib/src/Uncertainty/Algorithm/Analytical/Analytical.cxx#L143
-        cons_error = abs(result.getOptimizationResult().getConstraintError())
-        converged = cons_error <= 1.1 * optimAlgo.getMaximumConstraintError()
-
-        return cls(
-            h,
-            result.getEventProbability(),
-            converged,
-            otzfunc(result.getPhysicalSpaceDesignPoint())[0],
-            pp,
-            up,
-            alphas,
-            otzfunc.getEvaluationCallsNumber(),
-            z_type,
-        )
-
-    @classmethod
-    @validate_call(config=dict(arbitrary_types_allowed=True))
-    def from_sim_result(
-        cls,
-        h: float,
-        algo: ot.ProbabilitySimulationAlgorithm | ot.DirectionalSampling,
-        otzfunc: ot.PythonFunction | ot.MemoizeFunction,
-        distribution: ot.JointDistribution,
-        result: ot.ProbabilitySimulationResult,
-        z_type: str,
-    ) -> Self:
-        """
-        Create a ProbResult from a simulation analysis.
-
-        Parameters
-        ----------
-        h : float
-            Water level.
-        algo : ot.ProbabilitySimulationAlgorithm or ot.DirectionalSampling
-            Simulation algorithm used in the analysis.
-        otzfunc : ot.PythonFunction or ot.MemoizeFunction
-            OpenTURNS Python function representing the limit state function.
-        distribution : ot.JointDistribution
-            Distribution of the input variables.
-        result : ot.OptimizationResult
-            Result of the simulation analysis.
-        z_type : str
-            Type of the limit state function.
-        """
-        description = list(otzfunc.getInputDescription())
-        pf = result.getProbabilityEstimate()
-        if pf == 0:
-            # Zonder falende samples is er geen ontwerppunt te bepalen
-            return cls(
-                h=h,
-                prob_cond=0.0,
-                converged=False,
-                functionevals=otzfunc.getEvaluationCallsNumber(),
-                mechanism=z_type,
-                message="Geen falende samples gevonden",
-            )
-        converged = (
-            result.getCoefficientOfVariation()
-            <= algo.getMaximumCoefficientOfVariation()
-        )
-        if pf == 1:
-            # Als alle samples falen is beta afgekapt en zegt het ontwerppunt niets
-            return cls(
-                h=h,
-                prob_cond=1.0,
-                converged=converged,
-                functionevals=otzfunc.getEvaluationCallsNumber(),
-                mechanism=z_type,
-                message="Alle samples falen, geen ontwerppunt te bepalen",
-            )
-        beta = ot.Normal().computeInverseSurvivalFunction(pf)[0]
-        sens = ot.SimulationSensitivityAnalysis(result)
-        mean_uvals = distribution.getIsoProbabilisticTransformation()(
-            sens.computeMeanPointInEventDomain()
-        )
-        mean_uvals = np.array(mean_uvals)
-        udist = np.linalg.norm(mean_uvals)
-        direction = mean_uvals / udist
-        # Net als bij FORM: alfa = -u*/beta, het ontwerppunt ligt op beta * richting
-        # Bij beta 0 (pf exact 0.5) zijn er geen alfa's
-        alphas = (
-            {k: a for k, a in zip(description, -np.sign(beta) * direction)}
-            if beta != 0
-            else None
-        )
-        u_point = list(direction * beta)
-        p_point = distribution.getInverseIsoProbabilisticTransformation()(u_point)
-        up = {k: p for k, p in zip(description, u_point)}
-        pp = {k: p for k, p in zip(description, p_point)}
-
-        return cls(
-            h,
-            pf,
-            converged,
-            otzfunc(list(pp.values()))[0],
-            pp,
-            up,
-            alphas,
-            otzfunc.getEvaluationCallsNumber(),
-            z_type,
-        )
 
 
 @dataclass(config={"arbitrary_types_allowed": True})

@@ -13,6 +13,7 @@ from probabilistic_piping import (
     ProbPipingFixedWaterlevelSimple,
 )
 from probabilistic_piping.piping_settings import METHODES_STIJGHOOGTE
+from probabilistic_piping.reliability import set_calc_options
 
 
 def test_full_semiprob():
@@ -444,9 +445,15 @@ def _failing_z(s):
     raise ValueError("fout in z")
 
 
+# Een fout van de solver zelf. Het type volgt uit hoe openturns zijn C++ fouten
+# naar Python vertaalt en verschilt per fout en versie: zo geeft Cobyla zonder
+# punt op de grenstoestand vanaf openturns 1.28 een TypeError.
+SOLVER_ERRORS = (RuntimeError, TypeError)
+
+
 @pytest.mark.parametrize("technique", [FORM_AR, FORM_COBYLA])
 def test_solver_failure_raises_the_real_error(technique):
-    with pytest.raises(RuntimeError) as error:
+    with pytest.raises(SOLVER_ERRORS) as error:
         _combi(technique, MaximumCallsNumber=3)
     assert "NotYetImplemented" not in str(error.value)
 
@@ -533,7 +540,7 @@ def test_normal_simulation_has_no_message(technique):
 def test_solver_failure_stops_a_fragilitycurve():
     prob = ProbPipingFixedWaterlevel(progress=False)
     inp = _prob_input(FORM_AR, MaximumCallsNumber=12)
-    with pytest.raises(RuntimeError) as error:
+    with pytest.raises(SOLVER_ERRORS) as error:
         prob.fixed_waterlevel_fragilitycurve(inp, hlist=[0.0, 2.0, 4.0, 6.0])
     assert "NotYetImplemented" not in str(error.value)
 
@@ -545,7 +552,7 @@ LIMIT_ROWS = ["MaximumEvaluationNumber", "MaximumCallsNumber"]
 
 def _calls_limit(algo, options):
     algo = algo()
-    ProbPipingFixedWaterlevel.set_calc_options(algo, options, False)
+    set_calc_options(algo, options, False)
     return algo.getMaximumCallsNumber()
 
 
@@ -578,7 +585,7 @@ def test_invalid_calls_limit_raises_value_error(algo, value, row):
 )
 @pytest.mark.parametrize("row", LIMIT_ROWS)
 def test_calls_limit_has_an_effect(technique, low, high, row):
-    with pytest.raises(RuntimeError) as error:
+    with pytest.raises(SOLVER_ERRORS) as error:
         _combi(technique, **{row: low})
     assert "NotYetImplemented" not in str(error.value)
     assert _combi(technique, **{row: high}).message is None

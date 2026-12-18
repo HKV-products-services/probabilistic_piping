@@ -147,9 +147,9 @@ def test_pol2022_form_cobyla():
     t, h = _hydrograph(10.0, plateau=3)
     res = _timedep(df, t, h, "FORM Cobyla")
 
-    assert 0 < res.prob_cond < 1
-    assert not res.converged
-    assert res.message
+    assert res.converged
+    assert np.isclose(res.prob_cond, 5.0055e-05, rtol=1e-3)
+    assert res.h == h.max()
 
 
 # Een enkel sample met scalaire instellingen geeft dezelfde Z als de batch
