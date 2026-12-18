@@ -399,8 +399,14 @@ def _FORM_prob_result(
     """Create a ProbResult from a FORM result."""
     description = list(otzfunc.getInputDescription())
     beta = result.getHasoferReliabilityIndex()
-    up = {k: p for k, p in zip(description, result.getStandardSpaceDesignPoint())}
-    pp = {k: p for k, p in zip(description, result.getPhysicalSpaceDesignPoint())}
+    up = {
+        k: p
+        for k, p in zip(description, result.getStandardSpaceDesignPoint(), strict=True)
+    }
+    pp = {
+        k: p
+        for k, p in zip(description, result.getPhysicalSpaceDesignPoint(), strict=True)
+    }
     # Bij beta 0 (ontwerppunt op het gemiddelde) zijn er geen alfa's
     alphas = {k: -p / beta for k, p in up.items()} if beta != 0 else None
 
@@ -469,14 +475,14 @@ def _simulation_prob_result(
     # Net als bij FORM: alfa = -u*/beta, het ontwerppunt ligt op beta * richting
     # Bij beta 0 (pf exact 0.5) zijn er geen alfa's
     alphas = (
-        {k: a for k, a in zip(description, -np.sign(beta) * direction)}
+        {k: a for k, a in zip(description, -np.sign(beta) * direction, strict=True)}
         if beta != 0
         else None
     )
     u_point = list(direction * beta)
     p_point = distribution.getInverseIsoProbabilisticTransformation()(u_point)
-    up = {k: p for k, p in zip(description, u_point)}
-    pp = {k: p for k, p in zip(description, p_point)}
+    up = {k: p for k, p in zip(description, u_point, strict=True)}
+    pp = {k: p for k, p in zip(description, p_point, strict=True)}
 
     return ProbResult(
         h,

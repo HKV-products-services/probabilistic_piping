@@ -6,9 +6,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
-from probabilistic_piping import PipingSettings, pipe_growth
-from probabilistic_piping.prob_timedep import _z_pipelengte
 from test_timedep import (
     DS_10,
     MC_2000,
@@ -17,6 +14,9 @@ from test_timedep import (
     _model_df,
     _timedep,
 )
+
+from probabilistic_piping import PipingSettings, pipe_growth
+from probabilistic_piping.prob_timedep import _z_pipelengte
 
 EXPECTED = Path(__file__).parent / "data" / "timedep_expected"
 
@@ -228,7 +228,7 @@ def test_pipe_growth_has_one_result_shape(n, erosion):
 
 
 @pytest.mark.parametrize(
-    "model, technique",
+    ("model", "technique"),
     [
         ("Pol2022", {"Rekentechniek": "FORM AbdoRackwitz", "MaximumCallsNumber": 2000}),
         ("Pol2022", {"Rekentechniek": "FORM Cobyla", "MaximumCallsNumber": 2000}),

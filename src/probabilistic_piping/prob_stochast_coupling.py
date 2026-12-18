@@ -228,7 +228,7 @@ class ProbPipingBase(BaseModel):
             if X.shape[0] == 1:
                 # Eén punt: de z-functie krijgt scalaire parameters
                 zsettings.set_params_fromdict(
-                    {k: float(v) for k, v in zip(description, X[0])}
+                    {k: float(v) for k, v in zip(description, X[0], strict=True)}
                 )
                 return np.atleast_1d(z_func(zsettings))
             zsettings.set_params_fromdict(

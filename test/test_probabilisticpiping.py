@@ -53,7 +53,9 @@ def test_full_fragilitycurve_simple():
         "mechanisme": [],
         "prob_cond": [],
     }
-    for ru, rh, rp, rc in zip(pu.results, ph.results, pp.results, pc.results):
+    for ru, rh, rp, rc in zip(
+        pu.results, ph.results, pp.results, pc.results, strict=True
+    ):
         df_results["waterstand"].append(ru.h)
         df_results["prob_uplift"].append(ru.prob_cond)
         df_results["prob_heave"].append(rh.prob_cond)
@@ -490,7 +492,7 @@ def test_unknown_stijghoogte_method_raises_value_error(technique):
     inp.calc_options.update({"Rekentechniek": technique})
     inp.calc_options.update(SIM_OPTIONS.get(technique, {}))
     prob = ProbPipingFixedWaterlevel(progress=False)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="methode_stijghoogte .* is onbekend"):
         prob.fixed_waterlevel_failureprobability(inp, z_type="heave")
 
 
@@ -581,7 +583,7 @@ def test_invalid_calls_limit_raises_value_error(algo, value, row):
 
 
 @pytest.mark.parametrize(
-    "technique, low, high", [(FORM_COBYLA, 100, 1000), (FORM_AR, 3, 100)]
+    ("technique", "low", "high"), [(FORM_COBYLA, 100, 1000), (FORM_AR, 3, 100)]
 )
 @pytest.mark.parametrize("row", LIMIT_ROWS)
 def test_calls_limit_has_an_effect(technique, low, high, row):
@@ -638,7 +640,9 @@ def _assert_matches_form(z_type, h, technique, options, max_distance):
 
 
 # heave bij h=1.5 heeft pf 0.79, waar een gewone tekenwissel fout zou zijn
-@pytest.mark.parametrize("z_type, h", [("heave", 0.5), ("uplift", 1.0), ("heave", 1.5)])
+@pytest.mark.parametrize(
+    ("z_type", "h"), [("heave", 0.5), ("uplift", 1.0), ("heave", 1.5)]
+)
 def test_monte_carlo_matches_form(z_type, h):
     _assert_matches_form(z_type, h, MONTE_CARLO, MC_OPTIONS, 0.25)
 
@@ -694,7 +698,7 @@ SETTERS = [_set_via_constructor, _set_via_set_param, _set_via_fromdict]
 
 
 @pytest.mark.parametrize("setter", SETTERS)
-@pytest.mark.parametrize("methode, error, match", BAD_METHODS)
+@pytest.mark.parametrize(("methode", "error", "match"), BAD_METHODS)
 def test_methode_stijghoogte_rejected_in_settings(setter, methode, error, match):
     with pytest.raises(error, match=match):
         setter(methode)
@@ -714,7 +718,7 @@ def test_methode_stijghoogte_copy_and_partial_keep_method():
 
 
 # Elke berekening stopt voor de eerste Z-evaluatie
-@pytest.mark.parametrize("methode, error, match", BAD_METHODS)
+@pytest.mark.parametrize(("methode", "error", "match"), BAD_METHODS)
 def test_methode_stijghoogte_rejected_in_every_calculation(methode, error, match):
     df = _input_df(methode)
     with pytest.raises(error, match=match):
