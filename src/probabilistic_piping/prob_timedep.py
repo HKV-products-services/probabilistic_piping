@@ -10,8 +10,12 @@ from probabilistic_piping.piping_equations import (
     pipe_growth,
 )
 from probabilistic_piping.piping_settings import PipingSettings
-from probabilistic_piping.probabilistic_base import ProbPipingBase, RelevantStochasts
-from probabilistic_piping.probabilistic_io import ProbInput, ProbResult
+from probabilistic_piping.prob_input import ProbInput
+from probabilistic_piping.prob_result import ProbResult
+from probabilistic_piping.prob_stochast_coupling import (
+    ProbPipingBase,
+    RelevantStochasts,
+)
 
 
 def _z_pipelengte(settings: PipingSettings) -> float | np.ndarray:

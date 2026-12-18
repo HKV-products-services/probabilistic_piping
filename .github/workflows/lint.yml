@@ -10,6 +10,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,4 +33,7 @@ jobs:
         working-directory: probabilistic_piping
       - name: Check format
         run: pixi run ruff format --check
+        working-directory: probabilistic_piping
+      - name: Type check
+        run: pixi run mypy
         working-directory: probabilistic_piping

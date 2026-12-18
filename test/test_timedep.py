@@ -16,8 +16,8 @@ from probabilistic_piping import (
     RelevantStochasts,
     pipe_growth,
 )
-from probabilistic_piping.probabilistic_timedep import _z_pipelengte
 from probabilistic_piping.piping_equations import _check_growth_inputs
+from probabilistic_piping.prob_timedep import _z_pipelengte
 
 # Instellingen zonder stochast: Pol2022, geen beginpipe en geen interventie
 GROWTH_FIXED = {
@@ -114,7 +114,7 @@ def _timedep(df, t, h, technique, seed=1):
 
 
 # Bijna directe pipegroei geeft hetzelfde als de combi op de piekwaterstand
-@pytest.mark.parametrize("peak, expected", [(8.0, 0.1135), (10.0, 0.6560)])
+@pytest.mark.parametrize(("peak", "expected"), [(8.0, 0.1135), (10.0, 0.6560)])
 def test_instant_growth_equals_combi(peak, expected):
     df = _input_df(("geen stochast", 1e6))
     inp = ProbInput.from_dataframe(df)
@@ -147,9 +147,12 @@ def test_pol2022_form_cobyla():
     t, h = _hydrograph(10.0, plateau=3)
     res = _timedep(df, t, h, "FORM Cobyla")
 
-    assert 0 < res.prob_cond < 1
-    assert not res.converged
-    assert res.message
+    assert res.converged
+    # Cobyla stopt zodra |z| binnen de tolerantie ligt, dus het punt hangt af
+    # van de build van dezelfde openturns versie: PyPI op Windows geeft
+    # 5,006e-05, conda-forge 5,021e-05 en PyPI op Linux 5,089e-05 (~2%)
+    assert np.isclose(res.prob_cond, 5.0055e-05, rtol=5e-2)
+    assert res.h == h.max()
 
 
 # Een enkel sample met scalaire instellingen geeft dezelfde Z als de batch
@@ -175,9 +178,11 @@ def test_z_pipelengte_scalar_equals_batch():
     z_batch = _z_pipelengte(settings)
     assert (z_batch < 0).any()
 
-    for row, z_expected in zip(X, z_batch):
+    for row, z_expected in zip(X, z_batch, strict=True):
         settings = new_settings()
-        settings.set_params_fromdict({k: float(v) for k, v in zip(names, row)})
+        settings.set_params_fromdict(
+            {k: float(v) for k, v in zip(names, row, strict=True)}
+        )
         z = _z_pipelengte(settings)
         assert isinstance(z, float)
         assert np.isclose(z, z_expected, rtol=1e-12, atol=1e-12)
@@ -233,7 +238,7 @@ def test_set_waterstand_tijdreeks_dt_not_dividing(dt):
 
 
 # Past dt precies, dan komt er geen extra stap bij
-@pytest.mark.parametrize("dt, n", [(0.1, 601), (0.25, 241), (0.3, 201)])
+@pytest.mark.parametrize(("dt", "n"), [(0.1, 601), (0.25, 241), (0.3, 201)])
 def test_set_waterstand_tijdreeks_dt_dividing(dt, n):
     settings = PipingSettings()
     settings.set_waterstand_tijdreeks(*_hydrograph(10.0), dt=dt)
@@ -245,7 +250,7 @@ def test_set_waterstand_tijdreeks_dt_dividing(dt, n):
 
 # Een afrondingsfout geeft geen tijdstip voorbij het einde en geen dubbel tijdstip
 @pytest.mark.parametrize(
-    "t_end, dt, n",
+    ("t_end", "dt", "n"),
     [
         (0.3, 0.1, 4),  # 3 * 0.1 is in floating point net groter dan 0.3
         (2.1, 0.3, 8),  # np.arange(0, 2.1, 0.3) eindigt al op 2.1
@@ -274,17 +279,17 @@ def test_set_waterstand_tijdreeks_without_dt():
 
 # Een ongeldige reeks of dt geeft een foutmelding
 @pytest.mark.parametrize(
-    "t, h, dt",
+    ("t", "h", "dt", "match"),
     [
-        ([0.0], [1.0], None),
-        ([0.0, 1.0, 1.0], [0.0, 1.0, 0.0], None),
-        ([0.0, 2.0, 1.0], [0.0, 1.0, 0.0], 0.5),
-        ([0.0, 1.0, 2.0], [0.0, 1.0, 0.0], 0.0),
-        ([0.0, 1.0, 2.0], [0.0, 1.0, 0.0], -1.0),
+        ([0.0], [1.0], None, "minimaal 2 punten"),
+        ([0.0, 1.0, 1.0], [0.0, 1.0, 0.0], None, "strikt stijgend"),
+        ([0.0, 2.0, 1.0], [0.0, 1.0, 0.0], 0.5, "strikt stijgend"),
+        ([0.0, 1.0, 2.0], [0.0, 1.0, 0.0], 0.0, "dt moet groter dan 0"),
+        ([0.0, 1.0, 2.0], [0.0, 1.0, 0.0], -1.0, "dt moet groter dan 0"),
     ],
 )
-def test_set_waterstand_tijdreeks_invalid(t, h, dt):
-    with pytest.raises(ValueError):
+def test_set_waterstand_tijdreeks_invalid(t, h, dt, match):
+    with pytest.raises(ValueError, match=match):
         PipingSettings().set_waterstand_tijdreeks(t, h, dt=dt)
 
 
@@ -414,7 +419,7 @@ def test_z_pipelengte_stochastic_l_ini_scalar_equals_batch():
     "technique", [MC_2000, "FORM AbdoRackwitz"], ids=["MC", "FORM"]
 )
 @pytest.mark.parametrize(
-    "model, changes, row",
+    ("model", "changes", "row"),
     [
         ("Pol2022", {"dldt_modeltype": None}, "^'dldt_modeltype' is None"),
         ("Pol2022", {"dldt_modeltype": ("geen stochast", "foo")}, "^'dldt_modeltype'"),
@@ -617,7 +622,7 @@ def test_detect_true_stochast_and_missing_hours_raise():
 
 
 @pytest.mark.parametrize(
-    "changes, row",
+    ("changes", "row"),
     [
         ({"detect_true": ("Lognormaal", 1.0, 0.5)}, "detect_true"),
         ({"detect_true": ("geen stochast", 2.0)}, "detect_true"),
