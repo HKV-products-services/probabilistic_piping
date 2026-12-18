@@ -12,7 +12,7 @@ import numpy as np
 import openturns as ot
 import tqdm.auto as tqdm
 
-from probabilistic_piping.probabilistic_io import ProbResult
+from probabilistic_piping.prob_result import ProbResult
 
 CalcOptions = Mapping[str, float | int | str]
 

@@ -16,7 +16,7 @@ from probabilistic_piping import (
     RelevantStochasts,
     pipe_growth,
 )
-from probabilistic_piping.probabilistic_timedep import _z_pipelengte
+from probabilistic_piping.prob_timedep import _z_pipelengte
 from probabilistic_piping.piping_equations import _check_growth_inputs
 
 # Instellingen zonder stochast: Pol2022, geen beginpipe en geen interventie

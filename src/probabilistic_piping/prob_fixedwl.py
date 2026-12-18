@@ -5,12 +5,16 @@ import numpy as np
 import openturns as ot
 import pandas as pd
 import tqdm.auto as tqdm
-from pydantic import validate_call, ConfigDict
+from pydantic import ConfigDict, validate_call
 
 from probabilistic_piping.piping_equations import PipingEquations
 from probabilistic_piping.piping_settings import PipingSettings
-from probabilistic_piping.probabilistic_base import ProbPipingBase, RelevantStochasts
-from probabilistic_piping.probabilistic_io import ProbInput, ProbResult, ProbResults
+from probabilistic_piping.prob_input import ProbInput
+from probabilistic_piping.prob_result import ProbResult, ProbResults
+from probabilistic_piping.prob_stochast_coupling import (
+    ProbPipingBase,
+    RelevantStochasts,
+)
 
 
 class ProbPipingFixedWaterlevelBase(ProbPipingBase):

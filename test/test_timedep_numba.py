@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from probabilistic_piping import PipingSettings, pipe_growth
-from probabilistic_piping.probabilistic_timedep import _z_pipelengte
+from probabilistic_piping.prob_timedep import _z_pipelengte
 from test_timedep import (
     DS_10,
     MC_2000,

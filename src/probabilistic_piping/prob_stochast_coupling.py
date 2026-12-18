@@ -8,8 +8,9 @@ from pydantic.dataclasses import dataclass
 
 from probabilistic_piping.piping_equations import PipingEquations
 from probabilistic_piping.piping_settings import PipingSettings
-from probabilistic_piping.probabilistic_io import ProbInput, ProbResult
-from probabilistic_piping.reliability import reliability_analysis
+from probabilistic_piping.prob_input import ProbInput
+from probabilistic_piping.prob_methods import reliability_analysis
+from probabilistic_piping.prob_result import ProbResult
 
 
 @dataclass

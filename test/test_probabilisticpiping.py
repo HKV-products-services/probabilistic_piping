@@ -13,7 +13,7 @@ from probabilistic_piping import (
     ProbPipingFixedWaterlevelSimple,
 )
 from probabilistic_piping.piping_settings import METHODES_STIJGHOOGTE
-from probabilistic_piping.reliability import set_calc_options
+from probabilistic_piping.prob_methods import set_calc_options
 
 
 def test_full_semiprob():
